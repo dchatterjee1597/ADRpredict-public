@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ADRpredict · Drug targets and recorded side effects</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="data.js"></script>
+    <script defer src="deck.js"></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="#question"
+        ><span aria-hidden="true"></span> ADRpredict</a
+      >
+      <nav aria-label="Presentation">
+        <select aria-label="Jump to section" id="jump"></select>
+        <button id="mode">Read all</button>
+        <button id="print">Print</button>
+      </nav>
+    </header>
+    <main>
+      <noscript
+        >Enable JavaScript to explore the saved results locally.</noscript
+      >
+      <section id="question" data-title="The question">
+        <div class="pair">
+          <div>
+            <div class="tag">Bioinformatics research</div>
+            <h1>What can drug targets tell us about side effects?</h1>
+            <p>
+              Two models rank drugs by whether a database lists a particular
+              reaction. Which ranking improves more on the baseline?
+            </p>
+            <p class="by">Debaditya Chatterjee</p>
+          </div>
+          <div class="challenge">
+            <h3>Average precision</h3>
+            <p>
+              Higher scores mean more recorded matches near the top of the
+              ranking. Pick a reaction to reveal its baseline.
+            </p>
+            <div id="quiz"></div>
+            <p id="answer" role="status"></p>
+          </div>
+        </div>
+        <small
+          >Original test set, logistic regression. The study asks which drug
+          targets help predict the side effects that SIDER lists.</small
+        >
+      </section>
+
+      <section id="mapping" data-title="Drug matching">
+        <h2>Which drugs entered the study?</h2>
+        <p>
+          SIDER lists adverse drug reactions (ADRs). DrugCentral supplies the
+          targets. Matching names determines which drugs we can study.
+        </p>
+        <div class="pair">
+          <div id="funnel"></div>
+          <div id="join" aria-live="polite"></div>
+        </div>
+        <small
+          >Source files include SIDER drug names and preferred terms, and
+          DrugCentral drug–target interactions. Select a stage to inspect the
+          matching process.</small
+        >
+      </section>
+
+      <section id="matrix" data-title="Features and labels">
+        <h2>Different targets can give the same count</h2>
+        <p>
+          A model can use the identity of each target. A simpler comparison uses
+          only how many targets the database lists.
+        </p>
+        <div class="pair">
+          <div>
+            <h3>Illustrative drugs and targets</h3>
+            <div id="grid"></div>
+            <p class="note">
+              Choose a fictional drug. A filled cell means DrugCentral would
+              list that target.
+            </p>
+          </div>
+          <div id="feature" aria-live="polite"></div>
+        </div>
+        <small id="dims"></small>
+      </section>
+
+      <section id="baseline" data-title="The F1 comparison">
+        <h2>Calling every drug positive wins on F1</h2>
+        <p>
+          Most drugs carry these common labels. Predicting every association
+          catches all recorded positives, but gives every drug the same rank.
+        </p>
+        <div id="comparison"></div>
+        <p id="explain"></p>
+        <small
+          >Original holdout with two additional controls. Each outcome counts
+          equally. Logistic regression uses a 0.5 threshold and the SVM uses a
+          zero margin. Target count only ranks drugs.</small
+        >
+      </section>
+
+      <section id="outcomes" data-title="Outcome explorer">
+        <h2>How much does each ranking add?</h2>
+        <div class="tools">
+          <label
+            >Model
+            <select id="model"></select
+          ></label>
+          <label
+            >Order by
+            <select id="sort">
+              <option value="gain">AP gain</option>
+              <option value="ap">Average precision</option>
+              <option value="roc">ROC-AUC</option>
+              <option value="prevalence">Prevalence</option>
+            </select></label
+          >
+          <label
+            >Curve
+            <select id="curve">
+              <option value="pr">Precision and recall</option>
+              <option value="roc">ROC</option>
+            </select></label
+          >
+        </div>
+        <div class="pair wide">
+          <div id="rank"></div>
+          <div id="plot" aria-live="polite"></div>
+        </div>
+        <small
+          >Original split. Select a reaction to explore the curve. AP gain
+          subtracts test prevalence from average precision. The dashed line
+          shows the chance reference.</small
+        >
+      </section>
+
+      <section id="splits" data-title="Repeated splits">
+        <h2>Does target identity help across splits?</h2>
+        <p>
+          Each pair compares two rankings on the same test drugs. Grouping keeps
+          identical profiles together.
+        </p>
+        <div class="tools">
+          <label
+            >Hold out
+            <select id="design">
+              <option value="grouped">Entire profiles</option>
+              <option value="random">Individual drugs</option>
+            </select></label
+          >
+          <label
+            >Model
+            <select id="fit"></select
+          ></label>
+          <label
+            >Metric
+            <select id="metric">
+              <option value="roc">ROC-AUC</option>
+              <option value="gain">AP gain</option>
+            </select></label
+          >
+        </div>
+        <div class="pair wide">
+          <div id="pairs"></div>
+          <div id="robust" aria-live="polite"></div>
+        </div>
+        <details>
+          <summary>See all paired values</summary>
+          <div id="seeds"></div>
+        </details>
+        <small
+          >Extended analysis, seeds 1337–1356. Each point averages ten outcomes.
+          The splits reuse drugs, so the spread describes sensitivity to the
+          split.</small
+        >
+      </section>
+
+      <section id="examples" data-title="Model behaviour">
+        <h2>Where do scores and records disagree?</h2>
+        <p>
+          Compare the predictions for all 179 test drugs with the recorded associations.
+          An unrecorded reaction leaves the true outcome unknown.
+        </p>
+        <div class="tools">
+          <label
+            >Reaction
+            <select id="example"></select
+          ></label>
+        </div>
+        <div class="pair">
+          <div id="cases"></div>
+          <div id="weights"></div>
+        </div>
+        <small
+          >Original holdout. Coefficients describe associations within the
+          fitted model. Other features can correlate with a target, and its
+          weight cannot establish a biological cause.</small
+        >
+      </section>
+
+      <section id="conclusion" data-title="Conclusions and sources">
+        <h2>Target identity adds modest ranking value</h2>
+        <div class="pair">
+          <div id="finding"></div>
+          <div>
+            <h3>What limits the result?</h3>
+            <p>
+              Name matching excludes many drugs. Targets span several species.
+              Reporting patterns may explain some of the signal.
+            </p>
+            <p>
+              The original study chose common reactions across the whole cohort.
+              A stronger test would fix the outcomes in advance and evaluate a
+              separate collection of drugs.
+            </p>
+            <p>
+              <strong>These scores cannot estimate a patient’s risk.</strong>
+            </p>
+          </div>
+        </div>
+        <details>
+          <summary>Data and reproduction</summary>
+          <p>
+            From the repository root, run
+            <code>python scripts/run.py demo</code> for a fictional example, or
+            <code>python scripts/run.py check</code> to verify the figures with
+            the original inputs.
+          </p>
+          <p>
+            The download includes original split metrics, aggregate curves,
+            selected coefficients, aggregate decision counts and repeated split means.
+            The repository contains per-outcome results and methods.
+          </p>
+          <p>Copyright &copy; 2026 Debaditya Chatterjee. All rights reserved for original contributions. Third-party rights remain separate.</p>
+          <p>We combined associations from <a href="https://doi.org/10.1093/nar/gkv1075">SIDER</a>
+          with binary targets from <a href="https://doi.org/10.1093/nar/gkw993">DrugCentral</a>
+          (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>).
+          MedDRA&reg; trademark is registered by ICH. See the repository notices for source terms.</p>
+          <a id="export" download="adrpredict-v2.json"
+            >Download the presentation data</a
+          >
+        </details>
+        <small
+          >Data sources include
+          <a href="https://sideeffects.embl.de/">SIDER</a> and
+          <a href="https://drugcentral.org/download">DrugCentral</a>. This study
+          extends the original Biotecnika project.</small
+        >
+      </section>
+    </main>
+    <footer>
+      <button id="prev" aria-label="Previous slide">Back</button>
+      <span id="position" aria-live="polite"></span>
+      <div id="progress"></div>
+      <button id="next">Next</button>
+    </footer>
+  </body>
+</html>
