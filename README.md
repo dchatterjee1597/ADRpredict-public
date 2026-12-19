@@ -4,7 +4,7 @@
 
 Across 895 drugs and ten common reactions, logistic regression ranked recorded associations better than simply counting targets. Mean ROC-AUC reached **0.649 versus 0.552** when drugs with identical target profiles stayed together. The improvement was modest. The study evaluates database records, not individual patient risk.
 
-[Interactive presentation](showcase/index.html) · [Original study](reports/original/README.md) · [Extended results](reports/extended/README.md) · [Methods](docs/methodology.md)
+[Explore the interactive presentation](https://dchatterjee1597.github.io/ADRpredict-public/) · [Offline HTML](https://github.com/dchatterjee1597/ADRpredict-public/releases/download/v0.2.0/ADRpredict.html) · [PDF](https://github.com/dchatterjee1597/ADRpredict-public/releases/download/v0.2.0/ADRpredict.pdf) · [Original study](reports/original/README.md) · [Extended results](reports/extended/README.md) · [Methods](docs/methodology.md)
 
 ![Paired ROC-AUC results for logistic regression and target count across 20 grouped splits](docs/preview.png)
 
